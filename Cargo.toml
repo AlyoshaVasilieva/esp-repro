@@ -1,0 +1,85 @@
+[package]
+edition = "2024"
+name = "esp-repro"
+rust-version = "1.92"
+version = "0.1.0"
+
+[[bin]]
+name = "esp-repro"
+path = "./src/bin/main.rs"
+
+[dependencies]
+#esp-hal = { version = "~1.0", features = ["defmt", "esp32c6", "unstable"] }
+esp-hal = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = ["defmt", "esp32c6", "unstable"] }
+serde_json = { version = "1.0.149", default-features = false, features = ["alloc"] }
+serde = { version = "1.0", default-features = false, features = ["alloc", "derive"] }
+reqwless = { version = "0.14", features = ["alloc", "defmt"] }
+esp-rtos = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = [
+    "defmt",
+    "esp-alloc",
+    "esp-radio",
+    "esp32c6", "embassy"
+] }
+
+defmt = "1.0.1"
+esp-bootloader-esp-idf = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = ["defmt", "esp32c6"] }
+
+critical-section = "1.2.0"
+embedded-io = { version = "0.7.1", features = ["defmt"] }
+esp-alloc = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = ["defmt"] }
+esp-backtrace = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = [
+    "defmt",
+    "esp32c6",
+    "panic-handler",
+] }
+esp-println = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = ["defmt-espflash", "esp32c6"] }
+esp-radio = { git = "https://github.com/esp-rs/esp-hal.git", rev = "0b9e4e052ec181659b5feac7da3ade60643291b7", features = [
+    "defmt",
+    "esp-alloc",
+    "esp32c6",
+    "smoltcp",
+    "unstable",
+    "wifi",
+] }
+smoltcp = { version = "0.12.0", default-features = false, features = [
+    "defmt",
+    "medium-ethernet",
+    "multicast",
+    "proto-dhcpv4",
+    "proto-dns",
+    "proto-ipv4",
+    "proto-ipv6",
+    "socket-dns",
+    "socket-icmp",
+    "socket-raw",
+    "socket-tcp",
+    "socket-udp",
+] }
+smoltcp-nal = { version = "0.7", features = [] }
+embassy-executor = "0.9.0"
+embassy-net = { version = "0.8", features = [
+    "dhcpv4",
+    "medium-ethernet",
+    "tcp",
+    "udp",
+    "dns",
+    "proto-ipv4",
+    "proto-ipv6",
+] }
+embassy-time = "0.5.0"
+embedded-io-async = "0.7"
+static_cell = "2.1.0"
+
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1     # LLVM can perform better optimizations using a single thread
+debug = 2
+debug-assertions = false
+incremental = false
+lto = 'fat'
+opt-level = 's'
+overflow-checks = false
